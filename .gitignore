@@ -9,3 +9,4 @@ local.properties
 *.mp4
 # Local research notes, not published
 FEATURES.md
+keystore.properties
