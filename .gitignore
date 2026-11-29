@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+*.xapk
+.kotlin/
+*.apk
+*.mp4
+# Local research notes, not published
+FEATURES.md
