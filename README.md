@@ -40,8 +40,8 @@ It also shows:
 
 Requires **Android 12 or newer**.
 
-1. Build the APK (see [Build from source](#build-from-source)) or download one from Releases if one is published.
-2. Copy `app-debug.apk` to your phone and open it. Allow installing from that source if asked.
+1. Download the latest APK from [Releases](https://github.com/JanoAngulo/dynamic-islet/releases/latest), or build it yourself (see [Build from source](#build-from-source)).
+2. Open the APK on your phone. Allow installing from your browser or file manager if asked.
 3. Open Dynamic Islet and follow the setup. It asks for:
    - **Notification access**, to see notifications and music
    - **The accessibility service**, which draws the island above other apps
