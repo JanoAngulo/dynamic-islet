@@ -14,8 +14,8 @@ android {
         applicationId = "com.islet.app"
         minSdk = 31
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     // Release signing comes from keystore.properties in the project root (not committed).

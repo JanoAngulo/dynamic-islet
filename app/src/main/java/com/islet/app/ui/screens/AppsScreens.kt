@@ -195,6 +195,41 @@ fun AppColorsScreen(back: () -> Unit, go: (Route) -> Unit) {
 }
 
 @Composable
+fun PauseAppsScreen(back: () -> Unit) {
+    val ctx = LocalContext.current
+    val apps = rememberApps()
+    val v by Prefs.version.collectAsState()
+    var query by remember { mutableStateOf("") }
+    val chosen = remember(v) { Prefs.list(K.pauseApps) }
+    Page("Pause for apps", "Behavior", back) {
+        if (chosen.isNotEmpty()) {
+            Section(
+                "Home screen icons",
+                "Opening an app from its own icon can be quicker than the island can step aside, and the app still warns you. An icon added here pauses the island first, so it never does.",
+            ) {
+                chosen.forEachIndexed { i, pkg ->
+                    if (i > 0) Divider(false)
+                    ButtonRow("Add ${Images.appLabel(ctx, pkg)} icon") {
+                        val asked = LaunchProtectedActivity.pinShortcut(ctx, pkg)
+                        if (!asked) Toast.makeText(ctx, "This launcher doesn't accept shortcuts", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+        SearchField(query) { query = it }
+        if (apps == null) Loading() else Section {
+            apps.filter { query.isBlank() || it.label.contains(query, true) }.forEachIndexed { i, a ->
+                if (i > 0) Divider()
+                val on = a.pkg in chosen
+                AppRow(a, onClick = { Prefs.toggleIn(K.pauseApps, a.pkg, !on) }) {
+                    if (on) Icon(Icons.Default.CheckCircle, "Selected", tint = OneUi.colors.tint)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun QuickAppsScreen(back: () -> Unit) {
     val ctx = LocalContext.current
     val apps = rememberApps()

@@ -12,6 +12,7 @@ import android.os.PowerManager
 import android.view.Gravity
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import com.islet.app.data.A11yControl
 import com.islet.app.data.K
 import com.islet.app.data.Prefs
 import com.islet.app.island.AudioBars
@@ -166,11 +167,26 @@ class IslandAccessibilityService : AccessibilityService() {
                 val pkg = event.packageName?.toString() ?: return
                 if (pkg == "com.android.systemui" || pkg == packageName) { checkShade(); return }
                 if (event.className?.toString()?.contains("Keyboard", true) == true) return
+                if (maybePause(pkg)) return
                 IslandController.updateEnv { it.copy(foregroundPkg = pkg) }
                 checkShade()
             }
             AccessibilityEvent.TYPE_WINDOWS_CHANGED -> checkShade()
         }
+    }
+
+    /**
+     * Some apps, banking ones especially, refuse to open while any accessibility service is
+     * enabled. For those the island switches itself off and leaves a watcher to turn it back on.
+     * Returns true when it has done so and this service is on its way out.
+     */
+    private fun maybePause(pkg: String): Boolean {
+        if (!Prefs[K.pauseEnabled] || pkg !in Prefs.list(K.pauseApps)) return false
+        PauseService.pauseFor(this, pkg)
+        // Falls back to disableSelf when the secure-settings write is refused; the island then
+        // stays off until the user turns it back on by hand.
+        if (!A11yControl.setEnabled(this, false)) disableSelf()
+        return true
     }
 
     /** The notification shade counts as open when a large SystemUI window covers the screen. */

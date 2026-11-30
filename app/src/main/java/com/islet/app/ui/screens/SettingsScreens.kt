@@ -154,6 +154,30 @@ fun BehaviorScreen(back: () -> Unit, go: (Route) -> Unit) {
             Divider(false)
             PrefSwitch(K.hideWithShade, "Hide with notification shade", "Hide while the notification panel is open")
         }
+        val ctx = LocalContext.current
+        val tick = rememberResumeTick()
+        val secure = remember(tick) { Perms.secureSettings(ctx) }
+        val usage = remember(tick) { Perms.usageAccess(ctx) }
+        val pausing by K.pauseEnabled.collect()
+        Section(
+            "Protected apps",
+            "Banking apps often refuse to open while an accessibility service is on. The island switches itself off for the apps you pick here, then comes back when you leave them." +
+                if (secure) "" else "\n\nTo let it switch itself back on, connect your phone with USB debugging and run the command below.",
+        ) {
+            PrefSwitch(K.pauseEnabled, "Pause for protected apps")
+            if (pausing) {
+                Divider(false)
+                NavRow("Choose apps", value = "${Prefs.list(K.pauseApps).size}") { go(Route.PauseApps) }
+                if (!secure) {
+                    Divider(false)
+                    ButtonRow("Copy ADB command") { copy(ctx, Perms.grantSecureCommand(ctx)) }
+                }
+                if (secure && !usage) {
+                    Divider(false)
+                    NavRow("Allow usage access", value = "Off") { Perms.openUsageAccess(ctx) }
+                }
+            }
+        }
         Section("Auto hide") {
             PrefSlider(K.compactTimeout, "Small island after", label = Timeouts::label)
             Divider(false)

@@ -59,6 +59,8 @@ object K {
     val swipeRight = IntKey("swipeRight", 2)
     val inlineReply = BoolKey("inlineReply", true)
     val callPopup = BoolKey("callPopup", false)
+    val pauseEnabled = BoolKey("pauseEnabled", false)    // step aside for apps that block accessibility services
+    val pauseApps = StrKey("pauseApps", "com.globe.gcash.android")
 
     // Appearance
     val notchStyle = BoolKey("notchStyle", false)

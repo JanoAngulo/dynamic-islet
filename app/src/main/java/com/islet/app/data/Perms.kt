@@ -1,6 +1,7 @@
 package com.islet.app.data
 
 import android.Manifest
+import android.app.AppOpsManager
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
@@ -8,6 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.PowerManager
+import android.os.Process
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import com.islet.app.service.IslandAccessibilityService
@@ -29,6 +31,16 @@ object Perms {
     fun bluetooth(ctx: Context) = granted(ctx, Manifest.permission.BLUETOOTH_CONNECT)
 
     fun secureSettings(ctx: Context) = granted(ctx, Manifest.permission.WRITE_SECURE_SETTINGS)
+
+    /** Usage access lets the paused island notice when the app it stepped aside for is closed. */
+    fun usageAccess(ctx: Context): Boolean = runCatching {
+        ctx.getSystemService(AppOpsManager::class.java).unsafeCheckOpNoThrow(
+            AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName,
+        ) == AppOpsManager.MODE_ALLOWED
+    }.getOrDefault(false)
+
+    fun openUsageAccess(ctx: Context) = ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
     fun grantSecureCommand(ctx: Context) = "adb shell pm grant ${ctx.packageName} android.permission.WRITE_SECURE_SETTINGS"
 
     /** Turns the system heads-up popups off or on. Needs WRITE_SECURE_SETTINGS (granted with adb). */

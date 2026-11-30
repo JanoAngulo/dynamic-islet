@@ -29,6 +29,7 @@ import com.islet.app.ui.screens.LockscreenScreen
 import com.islet.app.ui.screens.NotificationsScreen
 import com.islet.app.ui.screens.OnboardingScreen
 import com.islet.app.ui.screens.PositionScreen
+import com.islet.app.ui.screens.PauseAppsScreen
 import com.islet.app.ui.screens.QuickAppsScreen
 import com.islet.app.ui.screens.Route
 import com.islet.app.ui.theme.IsletTheme
@@ -64,6 +65,7 @@ class MainActivity : ComponentActivity() {
                         Route.Events -> EventsScreen(back)
                         Route.Behavior -> BehaviorScreen(back, go)
                         Route.QuickApps -> QuickAppsScreen(back)
+                        Route.PauseApps -> PauseAppsScreen(back)
                         Route.Appearance -> AppearanceScreen(back, go)
                         Route.AppColors -> AppColorsScreen(back, go)
                         Route.Position -> PositionScreen(back)

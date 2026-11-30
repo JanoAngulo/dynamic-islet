@@ -52,7 +52,8 @@ Requires **Android 12 or newer**.
 Optional, using [adb](https://developer.android.com/tools/adb) from a computer:
 
 ```bash
-# Lets "Turn off system pop-ups" hide the system's own heads-up notifications
+# Lets "Turn off system pop-ups" hide the system's own heads-up notifications,
+# and lets the island switch itself back on after pausing for a protected app
 adb shell pm grant com.islet.app android.permission.WRITE_SECURE_SETTINGS
 
 # Shows sensitive notification content on Android 15+
@@ -67,6 +68,17 @@ adb shell appops set com.islet.app RECEIVE_SENSITIVE_NOTIFICATIONS allow
 4. **Make it yours.** *Appearance* has colours, animations and the music visualizer; *Behavior* has gestures, auto-hide timing and lockscreen options.
 
 If the island disappears after a while, allow unrestricted battery use and turn on autostart if your phone has it. If it stops working, turn the Dynamic Islet accessibility service off and on again under Settings → Accessibility.
+
+### Apps that refuse to open
+
+Banking and e-wallet apps often won't start while any accessibility service is enabled, and show a notice about unverified accessibility services. *Behavior → Protected apps* handles this: pick those apps and the island switches itself off while they're open, then comes back when you leave. It really does turn the service off rather than hide it, so the app's check sees an honest state.
+
+Two permissions make it seamless, both optional:
+
+- **The adb grant above**, so the island can switch itself back on. Without it the island pauses but waits for you to tap *Resume* on its notification.
+- **Usage access**, so it notices when you've closed the app. Grant it from the same settings section.
+
+Opening a protected app from its own icon is sometimes quicker than the island can step aside, and the app still warns you. Under *Protected apps → Choose apps*, add a home screen icon for it: that icon pauses the island first and only then opens the app, so the warning never appears.
 
 ## Build from source
 
@@ -85,6 +97,7 @@ Or open the folder in Android Studio and press Run.
 |---|---|
 | `data/Prefs.kt` | Every setting (typed keys and defaults), per-app and per-event options, JSON backup |
 | `data/Perms.kt` | Permission checks and settings shortcuts |
+| `data/A11yControl.kt` | Switches the island's own accessibility service off and on, leaving other services alone |
 | `island/IslandItem.kt` | Item types: notification, media, call, live activity, system event |
 | `island/IslandController.kt` | Queue, priority, focus, auto-hide timers, tap and swipe actions, sleep schedule |
 | `service/NotificationListener.kt` | Turns notifications and media sessions into island items; filters |
@@ -92,6 +105,8 @@ Or open the folder in Android Studio and press Run.
 | `service/OverlayWindow.kt` | Overlay window hosting Compose content, with a touch region limited to the island |
 | `service/SystemEvents.kt` | Charging, battery, Bluetooth, internet, ringer, airplane mode, power saving |
 | `service/CallService.kt` | InCallService for full call control when Dynamic Islet is the default phone app |
+| `service/PauseService.kt` | Waits for a protected app to close, then brings the island back |
+| `ui/screens/LaunchProtectedActivity.kt` | Home screen icons that pause the island before opening a protected app |
 | `ui/island/` | Compact pill, expanded cards, second bubble, Quick Access Apps, lockscreen card |
 | `ui/screens/` | Onboarding, home, settings screens, app lists, dialer, in-call screen |
 
@@ -100,6 +115,8 @@ Paths are under `app/src/main/java/com/islet/app/`.
 ## Privacy
 
 Dynamic Islet doesn't request the internet permission, so it can't send anything off your phone. There's no account and no analytics. The accessibility service is used only to draw the island, detect the app in the foreground and take a screenshot when you ask for one. Notifications stay on your phone.
+
+Usage access, if you grant it for *Protected apps*, is read only while the island is paused, and only to see which app is in front so it knows when to come back.
 
 ## License
 
